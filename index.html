@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Curation Workflow - TrendCurate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .week-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .week-selector input {
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        .week-selector button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .workflow-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .workflow-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .day-label {
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            color: #666;
+        }
+        
+        .checklist {
+            list-style: none;
+        }
+        
+        .checklist li {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .checklist li:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .checklist li.completed {
+            background: #d4edda;
+            opacity: 0.7;
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .research-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .research-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .sources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .source-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .source-card h3 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+        
+        .source-card p {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .source-card a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .product-tracker {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .product-tracker h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .add-product {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .add-product input, .add-product select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .add-product button {
+            padding: 10px 25px;
+            background: #51cf66;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .product-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .product-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .product-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .status-researching {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-sourcing {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-ready {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+        
+        .metrics-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .metric-card .number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .metric-card .label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .workflow-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .product-table {
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Weekly Curation Workflow System</h1>
+            <p>Your systematic approach to trending product curation and management</p>
+            <div class="week-selector">
+                <label><strong>Week Starting:</strong></label>
+                <input type="date" id="weekDate">
+                <button onclick="setWeek()">Set Week</button>
+                <span id="currentWeek" style="color: #667eea; font-weight: 600;"></span>
+            </div>
+        </header>
+
+        <div class="metrics-section">
+            <div class="metric-card">
+                <div class="number" id="productCount">0</div>
+                <div class="label">Products This Week</div>
+            </div>
+            <div class="metric-card">
+                <div class="number" id="completedTasks">0</div>
+                <div class="label">Tasks Completed</div>
+            </div>
+            <div class="metric-card">
+                <div class="number" id="readyProducts">0</div>
+                <div class="label">Ready to Publish</div>
+            </div>
+            <div class="metric-card">
+                <div class="number">Friday</div>
+                <div class="label">Launch Day</div>
+            </div>
+        </div>
+
+        <div class="workflow-grid">
+            <div class="workflow-card">
+                <h2>🔍 Monday/Tuesday <span class="day-label">Research Phase</span></h2>
+                <ul class="checklist" id="mondayTasks">
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Check Etsy Best Sellers in target categories</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Review Amazon Best Sellers (Digital, Fashion, Pet)</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Analyze Google Trends for rising searches</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Scan TikTok trending hashtags (#fashion, #digitalplanner, #petlover)</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Check Instagram Shopping popular posts</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Identify 15-20 potential products (5-7 per category)</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Screenshot/save product links for reference</li>
+                </ul>
+            </div>
+
+            <div class="workflow-card">
+                <h2>🛒 Wednesday/Thursday <span class="day-label">Sourcing Phase</span></h2>
+                <ul class="checklist" id="wednesdayTasks">
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Source dropship products via Oberlo/Spocket</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Verify product quality and supplier ratings</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Check shipping times and costs</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Upload/link your digital products from Gumroad</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Write compelling product descriptions (2-3 sentences)</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Add "why trending" insights for each product</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Set prices (digital: $17-47, physical: competitive)</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Create/gather product images</li>
+                </ul>
+            </div>
+
+            <div class="workflow-card">
+                <h2>🚀 Friday <span class="day-label">Launch Day</span></h2>
+                <ul class="checklist" id="fridayTasks">
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Final review of all product listings</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Update website with new weekly products</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Archive last week's products to "Past Trends"</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Update homepage banner with current week</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Send email to subscriber list</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Post announcement on Instagram/TikTok</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Share top 3 products on social media stories</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Monitor initial traffic and engagement</li>
+                </ul>
+            </div>
+
+            <div class="workflow-card">
+                <h2>📈 Weekend <span class="day-label">Promotion Phase</span></h2>
+                <ul class="checklist" id="weekendTasks">
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Create 3-5 social media posts featuring products</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Engage with comments and questions</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Share customer testimonials (if any)</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Monitor sales and analytics</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Note which products are performing best</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Respond to customer inquiries within 24 hours</li>
+                    <li onclick="toggleTask(this)"><span class="checkbox"></span> Plan content for next week based on insights</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="research-section">
+            <h2>🔗 Quick Research Links</h2>
+            <div class="sources-grid">
+                <div class="source-card">
+                    <h3>📦 Etsy Trends</h3>
+                    <p>Best selling digital downloads and accessories</p>
+                    <a href="https://www.etsy.com/trending" target="_blank">Visit Etsy Trending →</a>
+                </div>
+                <div class="source-card">
+                    <h3>📚 Amazon Best Sellers</h3>
+                    <p>Top products in Digital, Fashion, Pet Supplies</p>
+                    <a href="https://www.amazon.com/Best-Sellers/zgbs" target="_blank">All Categories →</a><br>
+                    <a href="https://www.amazon.com/Best-Sellers-Clothing-Shoes-Jewelry/zgbs/fashion" target="_blank">Fashion & Accessories →</a><br>
+                    <a href="https://www.amazon.com/Best-Sellers-Pet-Supplies/zgbs/pet-supplies" target="_blank">Pet Supplies →</a>
+                </div>
+                <div class="source-card">
+                    <h3>📊 Google Trends</h3>
+                    <p>Rising search terms and shopping interests</p>
+                    <a href="https://trends.google.com/trends/explore" target="_blank">Visit Google Trends →</a>
+                </div>
+                <div class="source-card">
+                    <h3>🎵 TikTok Trends</h3>
+                    <p>Viral products and hashtag research</p>
+                    <a href="https://www.tiktok.com/discover" target="_blank">Visit TikTok Discover →</a>
+                </div>
+                <div class="source-card">
+                    <h3>📱 Instagram Shopping</h3>
+                    <p>Popular products in your niches</p>
+                    <a href="https://www.instagram.com/shop" target="_blank">Visit Instagram Shop →</a>
+                </div>
+                <div class="source-card">
+                    <h3>🛍️ Oberlo/Spocket</h3>
+                    <p>Dropshipping product sourcing platforms</p>
+                    <a href="https://www.oberlo.com/" target="_blank">Visit Oberlo →</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-tracker">
+            <h2>📝 This Week's Product Pipeline</h2>
+            
+            <div class="add-product">
+                <input type="text" id="productName" placeholder="Product Name">
+                <select id="productCategory">
+                    <option value="">Select Category</option>
+                    <option value="Digital">💎 Digital Treasures</option>
+                    <option value="Fashion">👜 Style & Accessories</option>
+                    <option value="Pet">🐾 Pet Paradise</option>
+                </select>
+                <input type="number" id="productPrice" placeholder="Price ($)">
+                <select id="productStatus">
+                    <option value="researching">Researching</option>
+                    <option value="sourcing">Sourcing</option>
+                    <option value="ready">Ready to Launch</option>
+                </select>
+                <button onclick="addProduct()">+ Add Product</button>
+            </div>
+
+            <table class="product-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="productTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #999; padding: 30px;">
+                            No products added yet. Start by adding your first product above!
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        
+        function setWeek() {
+            const date = document.getElementById('weekDate').value;
+            if (date) {
+                const d = new Date(date);
+                document.getElementById('currentWeek').textContent = 
+                    `Week of ${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+            }
+        }
+        
+        function toggleTask(element) {
+            element.classList.toggle('completed');
+            const checkbox = element.querySelector('.checkbox');
+            checkbox.textContent = element.classList.contains('completed') ? '✓' : '';
+            updateMetrics();
+        }
+        
+        function updateMetrics() {
+            const totalTasks = document.querySelectorAll('.checklist li').length;
+            const completed = document.querySelectorAll('.checklist li.completed').length;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('productCount').textContent = products.length;
+            
+            const readyCount = products.filter(p => p.status === 'ready').length;
+            document.getElementById('readyProducts').textContent = readyCount;
+        }
+        
+        function addProduct() {
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const price = document.getElementById('productPrice').value;
+            const status = document.getElementById('productStatus').value;
+            
+            if (!name || !category || !price) {
+                alert('Please fill in all product fields');
+                return;
+            }
+            
+            const product = {
+                id: Date.now(),
+                name: name,
+                category: category,
+                price: price,
+                status: status
+            };
+            
+            products.push(product);
+            renderProducts();
+            
+            document.getElementById('productName').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productPrice').value = '';
+            updateMetrics();
+        }
+        
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            renderProducts();
+            updateMetrics();
+        }
+        
+        function renderProducts() {
+            const tbody = document.getElementById('productTableBody');
+            
+            if (products.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #999; padding: 30px;">
+                            No products added yet. Start by adding your first product above!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = products.map(p => {
+                const statusClass = `status-${p.status}`;
+                const statusText = p.status.charAt(0).toUpperCase() + p.status.slice(1);
+                
+                return `
+                    <tr>
+                        <td><strong>${p.name}</strong></td>
+                        <td>${p.category}</td>
+                        <td>$${p.price}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td><button class="delete-btn" onclick="deleteProduct(${p.id})">Delete</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // Initialize with current date
+        document.getElementById('weekDate').valueAsDate = new Date();
+        setWeek();
+        updateMetrics();
+    </script>
+</body>
+</html>
